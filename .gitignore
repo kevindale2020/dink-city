@@ -1,0 +1,11 @@
+# Secrets and local files
+.env
+.DS_Store
+
+# Built plugin zips (make them from plugins/dinkcity-booking)
+*.zip
+
+# Earlier approach (Amelia Lite), replaced by plugins/dinkcity-booking
+SITE-PLAN.md
+plugins/dinkcity-courts/
+scripts/

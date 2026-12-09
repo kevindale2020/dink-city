@@ -1,0 +1,119 @@
+/* Dink City booking form. Colours from the site: navy #0E2433, court green #1F7A5A, ball yellow #D9F45A, chalk #F6F5EF. */
+.dcb { --dcb-navy: #0E2433; --dcb-green: #1F7A5A; --dcb-yellow: #D9F45A; --dcb-chalk: #F6F5EF; --dcb-line: rgba(14, 36, 51, 0.14); color: var(--dcb-navy); }
+.dcb.dcb-busy { opacity: 0.6; pointer-events: none; transition: opacity 0.15s; }
+.dcb button { font: inherit; cursor: pointer; }
+.dcb .dcb-step { font-size: 20px; margin: 28px 0 12px; }
+.dcb .dcb-step:first-child { margin-top: 0; }
+.dcb .dcb-muted { color: #4B5A66; font-size: 15px; margin: 10px 0 0; }
+.dcb .dcb-error { background: #FDECEC; color: #8A1C1C; border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+
+/* Days */
+.dcb .dcb-days { display: grid; grid-template-columns: repeat(7, minmax(64px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.dcb .dcb-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border: 1px solid var(--dcb-line); border-radius: 12px; background: #fff; color: var(--dcb-navy); }
+.dcb .dcb-day:hover { border-color: var(--dcb-green); }
+.dcb .dcb-day.is-on { background: var(--dcb-navy); border-color: var(--dcb-navy); color: #fff; }
+.dcb .dcb-day-w { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.dcb .dcb-day-n { font-size: 22px; font-weight: 700; line-height: 1.1; }
+.dcb .dcb-day-m { font-size: 12px; opacity: 0.75; }
+
+/* Hours */
+.dcb .dcb-hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.dcb .dcb-hour { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1px solid var(--dcb-line); border-radius: 12px; background: #fff; color: var(--dcb-navy); text-align: left; position: relative; }
+.dcb .dcb-hour:hover:not(:disabled) { border-color: var(--dcb-green); }
+.dcb .dcb-hour.is-peak::after { content: ""; position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: #E0A800; }
+.dcb .dcb-hour.is-on { background: var(--dcb-yellow); border-color: var(--dcb-navy); box-shadow: 0 0 0 1px var(--dcb-navy); }
+.dcb .dcb-hour:disabled { background: var(--dcb-chalk); color: #9AA3AA; cursor: not-allowed; }
+.dcb .dcb-hour-t { font-weight: 700; }
+.dcb .dcb-hour-p { font-size: 14px; }
+.dcb .dcb-hour-n { font-size: 12px; color: var(--dcb-green); font-weight: 600; }
+.dcb .dcb-hour:disabled .dcb-hour-n { color: inherit; }
+.dcb .dcb-legend { font-size: 13px; color: #4B5A66; margin: 10px 0 0; display: flex; align-items: center; gap: 6px; }
+.dcb .dcb-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #E0A800; }
+
+/* Details form */
+.dcb .dcb-form { margin-top: 8px; border-top: 1px solid var(--dcb-line); padding-top: 4px; }
+.dcb .dcb-summary { background: var(--dcb-chalk); border-radius: 12px; padding: 12px 14px; margin: 0 0 16px; }
+.dcb .dcb-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.dcb .dcb-field label { font-weight: 600; font-size: 15px; }
+.dcb .dcb-field input, .dcb .dcb-field textarea, .dcb .dcb-field select { font: inherit; padding: 12px 14px; border: 1px solid rgba(14, 36, 51, 0.25); border-radius: 10px; background: #fff; color: var(--dcb-navy); width: 100%; box-sizing: border-box; }
+.dcb .dcb-field textarea { resize: vertical; min-height: 110px; }
+.dcb .dcb-field input:focus, .dcb .dcb-field textarea:focus, .dcb .dcb-field select:focus { outline: 2px solid var(--dcb-green); outline-offset: 1px; border-color: var(--dcb-green); }
+.dcb .dcb-field input[aria-invalid="true"], .dcb .dcb-field textarea[aria-invalid="true"], .dcb .dcb-field select[aria-invalid="true"] { border-color: #B42318; }
+.dcb .dcb-field-error { color: #B42318; font-size: 14px; }
+.dcb .dcb-field-error:empty { display: none; }
+.dcb .dcb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.dcb .dcb-submit { width: 100%; padding: 15px 24px; border: 0; border-radius: 14px; background: var(--dcb-yellow); color: var(--dcb-navy); font-weight: 700; font-size: 17px; }
+.dcb .dcb-submit:hover:not(:disabled) { background: var(--dcb-navy); color: #fff; }
+.dcb .dcb-submit:disabled { opacity: 0.7; cursor: wait; }
+.dcb .dcb-danger { background: #B42318; color: #fff; }
+.dcb .dcb-cancel-link { color: var(--dcb-green); text-decoration: underline; font-weight: 600; }
+.dcb .dcb-link { background: none; border: 0; padding: 0; color: var(--dcb-green); text-decoration: underline; margin-top: 8px; }
+
+/* Done and cancel screens */
+.dcb .dcb-done h3 { font-size: 26px; margin: 0 0 14px; }
+.dcb .dcb-done-badge { display: inline-block; background: var(--dcb-green); color: #fff; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 999px; margin: 0 0 12px; }
+.dcb .dcb-done dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 14px; }
+.dcb .dcb-done dt { font-weight: 600; color: #4B5A66; }
+.dcb .dcb-done dd { margin: 0; }
+
+/* Review form */
+.dcb .dcb-review-form { border-top: 0; padding-top: 0; }
+.dcb .dcb-review-form fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+.dcb .dcb-review-form legend { font-weight: 600; font-size: 15px; padding: 0; margin-bottom: 6px; }
+.dcb .dcb-rate { display: flex; gap: 4px; }
+.dcb .dcb-rate button { background: none; border: 0; padding: 2px; font-size: 36px; line-height: 1; color: rgba(14, 36, 51, 0.2); }
+.dcb .dcb-rate button.is-on { color: #E0A800; }
+.dcb .dcb-rate button:focus-visible { outline: 2px solid var(--dcb-green); border-radius: 6px; }
+
+@media (max-width: 600px) {
+  .dcb .dcb-days { grid-template-columns: repeat(7, 64px); }
+  .dcb .dcb-hours { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* [dinkcity_reviews]: matches the homepage cards */
+.dcb-reviews-note { color: #4B5A66; font-size: 17px; margin: 0 0 24px; }
+.dcb-reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+.dcb-review { margin: 0; background: #fff; border: 1px solid rgba(14, 36, 51, 0.08); border-radius: 16px; padding: 32px 28px; display: flex; flex-direction: column; gap: 14px; }
+.dcb-review .dcb-stars { margin: 0; color: #E0A800; font-size: 18px; letter-spacing: 2px; }
+.dcb-review .dcb-stars span { color: rgba(14, 36, 51, 0.15); }
+.dcb-review blockquote { margin: 0; padding: 0; border: 0; color: #0E2433; font-size: 18px; line-height: 1.5; font-style: normal; flex: 1; }
+.dcb-review figcaption { color: #4B5A66; font-size: 14px; font-weight: 600; font-style: normal; }
+@media (max-width: 767px) { .dcb-review { padding: 24px 20px; } }
+
+/* [dinkcity_account] */
+.dcb-account { max-width: 640px; }
+.dcb .dcb-notice { background: #E7F4EE; color: #14563F; border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; }
+.dcb .dcb-banner { background: #FFF8DB; border: 1px solid #F0DC8A; border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; }
+.dcb .dcb-banner p { margin: 0 0 6px; }
+.dcb .dcb-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--dcb-line); margin: 0 0 20px; }
+.dcb .dcb-tab { white-space: nowrap; padding: 10px 14px; text-decoration: none; color: #4B5A66; font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.dcb .dcb-tab:hover { color: var(--dcb-navy); }
+.dcb .dcb-tab.is-on { color: var(--dcb-navy); border-bottom-color: var(--dcb-green); }
+.dcb .dcb-intro { margin: 0 0 16px; }
+.dcb .dcb-account .dcb-form, .dcb.dcb-account .dcb-form { border-top: 0; padding-top: 0; margin-top: 0; }
+.dcb .dcb-check { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 15px; }
+.dcb .dcb-account-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; }
+.dcb .dcb-account-head p { margin: 0; }
+.dcb .dcb-logout { color: #4B5A66; }
+.dcb .dcb-list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; }
+.dcb .dcb-list-head .dcb-step { margin: 0; }
+.dcb .dcb-submit-inline { width: auto; display: inline-block; padding: 10px 18px; font-size: 15px; text-decoration: none; }
+.dcb .dcb-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--dcb-line); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; }
+.dcb .dcb-card.is-past { background: var(--dcb-chalk); }
+.dcb .dcb-card p { margin: 0; }
+.dcb .dcb-card .dcb-muted { margin-top: 2px; }
+.dcb .dcb-card-title { font-weight: 700; }
+.dcb .dcb-small { font-size: 14px; text-align: right; }
+.dcb .dcb-stars-inline { color: #E0A800; letter-spacing: 1px; }
+.dcb .dcb-inline { margin: 0; display: inline; }
+.dcb .dcb-link-danger { color: #B42318; font-weight: 600; margin: 0; }
+.dcb .dcb-as { margin: 0 0 14px; }
+@media (max-width: 600px) {
+  .dcb .dcb-card { flex-direction: column; align-items: flex-start; }
+  .dcb .dcb-small { text-align: left; }
+}
+
+/* Contact form */
+.dcb.dcb-contact .dcb-form { border-top: 0; padding-top: 0; margin-top: 0; }
+.dcb .dcb-field select { appearance: auto; min-height: 48px; }
+.dcb.dcb-contact .dcb-small { font-size: 14px; opacity: 0.75; margin: 12px 0 0; text-align: left; }

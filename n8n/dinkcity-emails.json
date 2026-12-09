@@ -1,0 +1,242 @@
+{
+  "name": "Dink City emails",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dinkcity-events",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "name": "Booking events",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1011d38f-3c5e-491a-803c-02a7dfab6dd2",
+      "webhookId": "c70899e6-19eb-4d71-9953-5a4cae4e57a4"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
+      "id": "eb61b2ed-5729-441e-8384-ee116cfdb847"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://dinkcity.warrenlegacy.app/wp-json/dinkcity/v1/n8n/due",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"kind\": \"reminder\"}"
+      },
+      "name": "Reminders due",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        160
+      ],
+      "id": "c51ed437-40e0-4901-a2a9-fd424dfd1114"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://dinkcity.warrenlegacy.app/wp-json/dinkcity/v1/n8n/due",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"kind\": \"review\"}"
+      },
+      "name": "Review requests due",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ],
+      "id": "05df427d-10a3-4a8f-8cea-2a637f116785"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 21 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Every day at 9 PM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        460
+      ],
+      "id": "a6c77dab-6d63-4b2c-b949-088211c472e2"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://dinkcity.warrenlegacy.app/wp-json/dinkcity/v1/n8n/summary",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "name": "Day summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        460
+      ],
+      "id": "52d1642e-a669-4c39-b6fd-0ad2f739f8d6"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns whatever arrived (a booking event, the due list, or the day summary)\n// into emails: one item per email with { to, subject, html }.\nconst SITE = 'Dink City';\nconst GREEN = '#1F7A5A', NAVY = '#0E2433', YELLOW = '#D9F45A';\nconst esc = (s) => String(s ?? '').replace(/[&<>\"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]));\nconst peso = (n) => '₱' + Number(n || 0).toLocaleString('en-PH');\n\nfunction layout(title, body, button) {\n  return `<div style=\"background:#F6F5EF;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:${NAVY}\">\n  <div style=\"max-width:520px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden\">\n    <div style=\"background:${NAVY};color:#fff;padding:18px 24px;font-size:20px;font-weight:bold\">${SITE}</div>\n    <div style=\"padding:24px;font-size:16px;line-height:1.5\">\n      <h1 style=\"font-size:22px;margin:0 0 12px\">${esc(title)}</h1>\n      ${body}\n      ${button ? `<p style=\"margin:24px 0 8px\"><a href=\"${esc(button.url)}\" style=\"background:${button.danger ? '#fff' : YELLOW};color:${NAVY};text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:12px;display:inline-block;${button.danger ? 'border:1px solid #ccc;' : ''}\">${esc(button.text)}</a></p>` : ''}\n    </div>\n    <div style=\"padding:14px 24px;font-size:12px;color:#4B5A66;border-top:1px solid #eee\">${SITE} is a demo venue. Bookings are real only on the demo site.</div>\n  </div></div>`;\n}\n\nfunction details(b) {\n  return `<table style=\"border-collapse:collapse;margin:8px 0 4px;font-size:16px\">\n    <tr><td style=\"padding:4px 16px 4px 0;color:#4B5A66\">When</td><td style=\"padding:4px 0\"><strong>${esc(b.label)}</strong></td></tr>\n    <tr><td style=\"padding:4px 16px 4px 0;color:#4B5A66\">Court</td><td style=\"padding:4px 0\">Court ${esc(b.court)}</td></tr>\n    <tr><td style=\"padding:4px 16px 4px 0;color:#4B5A66\">Price</td><td style=\"padding:4px 0\">${peso(b.price)}, paid at the front desk</td></tr>\n  </table>`;\n}\n\nconst first = (b) => esc(String(b.name || '').split(' ')[0]);\nconst out = [];\n\nfor (const item of $input.all()) {\n  const j = item.json;\n  const data = j.body && j.body.event ? j.body : j; // the webhook puts the POST body in \"body\"\n\n  if (data.event === 'booking.created') {\n    const b = data.booking;\n    out.push({ to: b.email, subject: `Your court is booked: ${b.label}`, html: layout(`See you on the court, ${first(b)}!`,\n      `<p>Your court is booked.</p>${details(b)}<p>Please check in 10 minutes before your time.</p><p style=\"font-size:14px;color:#4B5A66\">Free cancellation up to 12 hours before.</p>`,\n      { text: 'Cancel this booking', url: b.cancel_url, danger: true }) });\n    if (data.notify_email) out.push({ to: data.notify_email, subject: `New booking: ${b.label}, court ${b.court}`, html: layout('New booking',\n      `${details(b)}<p>${esc(b.name)} · ${esc(b.email)}${b.phone ? ' · ' + esc(b.phone) : ''}</p>`) });\n\n  } else if (data.event === 'booking.cancelled') {\n    const b = data.booking;\n    out.push({ to: b.email, subject: `Booking cancelled: ${b.label}`, html: layout('Your booking is cancelled',\n      `<p>Hi ${first(b)}, your booking for <strong>${esc(b.label)}</strong> (court ${esc(b.court)}) is cancelled. Nothing to pay.</p>`,\n      { text: 'Book another time', url: b.cancel_url.split('?')[0] }) });\n    if (data.notify_email) out.push({ to: data.notify_email, subject: `Cancelled: ${b.label}, court ${b.court}`, html: layout('Booking cancelled',\n      `<p>${esc(b.name)} (${esc(b.email)}) cancelled ${esc(b.label)}, court ${esc(b.court)}. The court is free again.</p>`) });\n\n  } else if (data.event === 'review.created') {\n    const r = data.review, b = data.booking;\n    if (data.notify_email) out.push({ to: data.notify_email, subject: `New ${r.rating}-star review to approve`, html: layout('A player left a review',\n      `<p style=\"font-size:22px;color:#E0A800;margin:0\">${'★'.repeat(r.rating)}<span style=\"color:#ddd\">${'★'.repeat(5 - r.rating)}</span></p><p>“${esc(r.text)}”</p><p style=\"color:#4B5A66\">${esc(r.name)} · played ${esc(b.label)}</p><p>It shows on the homepage only after you approve it.</p>`,\n      { text: 'Approve or hide it', url: r.admin_url }) });\n\n  } else if (data.event === 'mail.send') {\n    // WordPress's own emails (confirm email, reset password…). Plain text becomes the same branded layout, links clickable.\n    const m = data.mail;\n    const body = m.is_html ? m.message : esc(m.message).replace(/https?:\\/\\/[^\\s<]+/g, (u) => `<a href=\"${u}\" style=\"color:${GREEN};word-break:break-all\">${u}</a>`).replace(/\\n/g, '<br>');\n    out.push({ to: m.to, subject: m.subject, html: layout(m.subject.replace(/^\\[[^\\]]*\\]\\s*/, ''), `<div>${body}</div>`) });\n\n  } else if (data.kind === 'reminder') {\n    for (const b of data.bookings || []) out.push({ to: b.email, subject: `Reminder: your court today at ${b.label.split(', ').pop().split(' to ')[0]}`, html: layout(`Game time soon, ${first(b)}!`,\n      `${details(b)}<p>Please check in 10 minutes early. Paddles (₱100) and balls (₱50) are for rent at the desk.</p>`) });\n\n  } else if (data.kind === 'review') {\n    for (const b of data.bookings || []) out.push({ to: b.email, subject: `How was your game, ${String(b.name).split(' ')[0]}?`, html: layout('How was your game?',\n      `<p>Thanks for playing at ${SITE} on ${esc(b.label)}. Got a minute to tell other players how it went?</p>`,\n      { text: 'Leave a review', url: b.review_url }) });\n\n  } else if (data.count !== undefined && data.notify_email) {\n    const rows = (data.bookings || []).map((x) => `<tr><td style=\"padding:4px 12px 4px 0\">${esc(x.time)}</td><td style=\"padding:4px 12px 4px 0\">Court ${esc(x.court)}</td><td style=\"padding:4px 12px 4px 0\">${esc(x.name)}</td><td style=\"padding:4px 0\">${peso(x.price)}</td></tr>`).join('');\n    out.push({ to: data.notify_email, subject: `${SITE} today: ${data.count} booking${data.count === 1 ? '' : 's'}, ${peso(data.total)}`, html: layout(`Your day: ${data.label}`,\n      `<p style=\"font-size:18px\"><strong>${data.count}</strong> booking${data.count === 1 ? '' : 's'} · <strong>${peso(data.total)}</strong> at the desk · ${data.occupancy}% of court hours</p>\n       <p>${data.cancelled} cancelled · ${data.tomorrow_count} booked for tomorrow${data.pending_reviews ? ` · <a href=\"${esc(data.reviews_url)}\">${data.pending_reviews} review(s) to approve</a>` : ''}</p>\n       ${rows ? `<table style=\"border-collapse:collapse;font-size:14px;margin-top:8px\">${rows}</table>` : '<p>No bookings today.</p>'}`,\n      { text: 'Open the day sheet', url: data.admin_url }) });\n  }\n}\n\nreturn out.map((json) => ({ json }));\n"
+      },
+      "name": "Build emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        220
+      ],
+      "id": "68b0d97e-af71-43e9-ba8a-d5ce1f9129fd"
+    },
+    {
+      "parameters": {
+        "fromEmail": "Dink City <YOUR_GMAIL_ADDRESS>",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Send email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        780,
+        220
+      ],
+      "id": "e1963824-1946-43d1-b225-eb6273e7475d",
+      "webhookId": "90bf6cba-d8c5-4a81-82e1-c4afd3ff4aae"
+    }
+  ],
+  "connections": {
+    "Booking events": {
+      "main": [
+        [
+          {
+            "node": "Build emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Reminders due",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Review requests due",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reminders due": {
+      "main": [
+        [
+          {
+            "node": "Build emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review requests due": {
+      "main": [
+        [
+          {
+            "node": "Build emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every day at 9 PM": {
+      "main": [
+        [
+          {
+            "node": "Day summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Day summary": {
+      "main": [
+        [
+          {
+            "node": "Build emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build emails": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Manila"
+  },
+  "pinData": {}
+}

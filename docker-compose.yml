@@ -1,0 +1,47 @@
+# Dink City: WordPress (Apache + PHP) for the demo pickleball court-booking site.
+#
+# The database is not here: WordPress uses its own database and user inside
+# Warren Legacy's MySQL (warren-legacy-mysql-prod), so the small VPS doesn't run a
+# second MySQL. The container joins that MySQL's Docker network to reach it.
+#
+# Start:  docker-compose -p dinkcity --env-file .env up -d
+# The site listens only on 127.0.0.1; the server's nginx (nginx.conf) serves it
+# at https://dinkcity.warrenlegacy.app. See DEPLOY.md.
+services:
+  wordpress:
+    image: wordpress:7-php8.3-apache
+    container_name: dinkcity-wordpress
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WP_PORT:-8095}:80"
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_TABLE_PREFIX: dc_
+      WORDPRESS_CONFIG_EXTRA: |
+        /* Behind nginx with HTTPS: tell WordPress the visit is secure. */
+        if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && $$_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') { $$_SERVER['HTTPS'] = 'on'; }
+        define('FORCE_SSL_ADMIN', true);
+        define('WP_MEMORY_LIMIT', '256M');
+        /* No theme/plugin code editor in the dashboard: a common attack path. */
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_POST_REVISIONS', 5);
+    volumes:
+      - wp_data:/var/www/html
+      - ./config/php.ini:/usr/local/etc/php/conf.d/dinkcity.ini:ro
+      - ./config/mpm_prefork.conf:/etc/apache2/mods-available/mpm_prefork.conf:ro
+    # Keeps WordPress from eating the server's memory (1.9 GB shared by every app).
+    mem_limit: 450m
+    networks:
+      - db
+
+networks:
+  db:
+    external: true
+    name: ${DB_NETWORK}
+
+volumes:
+  # WordPress itself, themes, plugins (Elementor, Amelia) and uploaded images.
+  wp_data:
