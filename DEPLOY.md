@@ -147,6 +147,52 @@ free -h && docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}"
 
 WordPress should sit around 100–250 MB (it's capped at 450 MB).
 
+## Looking at the data
+
+The database is `dinkcity`, and every table starts with `dc_`. The plugin's own tables are
+`dc_dcb_bookings` and `dc_dcb_reviews`; the rest are WordPress's (`dc_users`, `dc_posts`,
+`dc_options` and so on). Player names and emails are in there, so keep what you see to yourself.
+
+### In the terminal (quickest)
+
+On the server, in `/var/www/dink-city`, show the password from `.env`, then open MySQL with it:
+
+```bash
+grep DB_PASSWORD .env
+```
+
+```bash
+docker exec -it warren-legacy-mysql-prod mysql -h 127.0.0.1 -u dinkcity -p dinkcity
+```
+
+Some queries to start with (type `exit` to leave):
+
+```sql
+SHOW TABLES;
+SELECT id, court, start_at, name, email, price, status FROM dc_dcb_bookings ORDER BY start_at DESC LIMIT 20;
+SELECT id, booking_id, rating, name, status, LEFT(text, 60) AS review FROM dc_dcb_reviews;
+SELECT ID, user_login, user_email, user_registered FROM dc_users;
+SELECT ID, post_title, post_status FROM dc_posts WHERE post_type = 'page';
+```
+
+### In an app such as TablePlus or DBeaver
+
+MySQL isn't open to the internet, so the app goes through SSH. First find MySQL's address inside Docker (on the
+server):
+
+```bash
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' warren-legacy-mysql-prod
+```
+
+Then make a new MySQL connection with **Over SSH** turned on:
+
+- **SSH:** your server's IP, user `root`, your SSH key or password.
+- **MySQL host:** the address printed above (for example `172.18.0.2`), port `3306`.
+- **User:** `dinkcity`, the password from `.env`, database `dinkcity`.
+
+The address can change when the MySQL container is recreated; run the `docker inspect` line again if the app can't
+connect. Be careful with edits there: they change the live site at once. Take a backup first (below).
+
 ## Backups
 
 The database:

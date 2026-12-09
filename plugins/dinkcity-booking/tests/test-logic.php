@@ -89,5 +89,9 @@ check( 'bad message', array_keys( dcb_validate_contact( array( 'name' => '', 'em
 check( 'message over 2000 chars', array_keys( dcb_validate_contact( array( 'message' => str_repeat( 'a', 2001 ) ) + $ct )[1] ), array( 'message' ) );
 check( 'topic must be a string', array_keys( dcb_validate_contact( array( 'topic' => array( 'lessons' ) ) + $ct )[1] ), array( 'topic' ) );
 
+// Review summary.
+check( 'one review', dcb_rating_summary( 1, 5 ), '5.0 out of 5 · 1 review' );
+check( 'average rounds to one decimal', dcb_rating_summary( 12, 57 ), '4.8 out of 5 · 12 reviews' );
+
 echo $failed ? "\n$failed failed\n" : "\nall passed\n";
 exit( $failed ? 1 : 0 );

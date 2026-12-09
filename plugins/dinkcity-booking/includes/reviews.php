@@ -3,7 +3,7 @@
  * Player reviews. Only a player with a real booking can review, through the
  * link n8n emails them after the game (?dcb_review=TOKEN on the booking page).
  * Reviews wait in wp-admin → Court bookings → Reviews until staff approve them,
- * and [dinkcity_reviews] shows the approved ones.
+ * and [dinkcity_reviews] shows the approved ones (or "No reviews yet").
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -82,18 +82,9 @@ add_action(
 	}
 );
 
-/** The cards shown before any real review is approved. Always labelled as samples. */
-function dcb_sample_reviews(): array {
-	return array(
-		array( 'rating' => 0, 'text' => 'Booked a 6 AM court on my phone in under a minute. The courts were dry even after a night of rain.', 'name' => 'Sample review · Weekday regular' ),
-		array( 'rating' => 0, 'text' => 'I had never played before. The Saturday clinic had me rallying by the end of the morning.', 'name' => 'Sample review · Clinic beginner' ),
-		array( 'rating' => 0, 'text' => 'Open Play on Thursday is the best part of my week. Good lights, good people.', 'name' => 'Sample review · Open Play regular' ),
-	);
-}
-
 /**
- * [dinkcity_reviews count="3"]: the newest approved reviews. Until there is
- * one, the sample cards with a line saying they are samples.
+ * [dinkcity_reviews count="3"]: the average rating and the newest approved
+ * reviews. With none yet, it says so and explains how players can review.
  */
 add_shortcode(
 	'dinkcity_reviews',
@@ -102,25 +93,24 @@ add_shortcode(
 		$count = max( 1, min( 12, (int) $atts['count'] ) );
 		wp_enqueue_style( 'dcb-booking' );
 
-		$real  = dcb_list_reviews( 'approved', $count );
-		$cards = array();
-		foreach ( $real as $r ) {
-			$cards[] = array(
-				'rating' => (int) $r->rating,
-				'text'   => $r->text,
-				'name'   => $r->name . ' · Played ' . wp_date( 'M Y', ( new DateTimeImmutable( (string) $r->start_at, wp_timezone() ) )->getTimestamp() ),
-			);
-		}
-		$note = '';
-		if ( ! $cards ) {
-			$cards = dcb_sample_reviews();
-			$note  = '<p class="dcb-reviews-note">Sample reviews. Dink City is a demo venue, so these are written as examples, not by real customers. Players can review after their game.</p>';
+		$stats = dcb_review_stats();
+		if ( ! $stats['count'] ) {
+			$page = (int) get_option( 'dcb_booking_page_id', 0 );
+			$book = $page ? get_permalink( $page ) : home_url( '/book-a-court/' );
+			return '<div class="dcb-reviews-empty">'
+				. '<p class="dcb-stars dcb-stars-empty" aria-hidden="true">★★★★★</p>'
+				. '<p class="dcb-reviews-empty-title">No reviews yet</p>'
+				. '<p class="dcb-reviews-empty-text">Played at Dink City? After your game we email you a link to rate it. Reviews show here once they are checked.</p>'
+				. '<p><a class="dcb-reviews-empty-link" href="' . esc_url( $book ) . '">Book a court</a></p>'
+				. '</div>';
 		}
 
-		$out = $note . '<div class="dcb-reviews">';
-		foreach ( $cards as $c ) {
-			$stars = $c['rating'] ? '<p class="dcb-stars" aria-label="' . esc_attr( $c['rating'] . ' out of 5 stars' ) . '">' . str_repeat( '★', $c['rating'] ) . '<span>' . str_repeat( '★', 5 - $c['rating'] ) . '</span></p>' : '';
-			$out  .= '<figure class="dcb-review">' . $stars . '<blockquote>“' . esc_html( $c['text'] ) . '”</blockquote><figcaption>' . esc_html( $c['name'] ) . '</figcaption></figure>';
+		$out = '<p class="dcb-reviews-summary"><span class="dcb-stars" aria-hidden="true">★</span> ' . esc_html( dcb_rating_summary( $stats['count'], $stats['sum'] ) ) . '</p><div class="dcb-reviews">';
+		foreach ( dcb_list_reviews( 'approved', $count ) as $r ) {
+			$rating = (int) $r->rating;
+			$when   = wp_date( 'M Y', ( new DateTimeImmutable( (string) $r->start_at, wp_timezone() ) )->getTimestamp() );
+			$out   .= '<figure class="dcb-review"><p class="dcb-stars" aria-label="' . esc_attr( $rating . ' out of 5 stars' ) . '">' . str_repeat( '★', $rating ) . '<span>' . str_repeat( '★', 5 - $rating ) . '</span></p>'
+				. '<blockquote>“' . esc_html( $r->text ) . '”</blockquote><figcaption>' . esc_html( $r->name . ' · Played ' . $when ) . '</figcaption></figure>';
 		}
 		return $out . '</div>';
 	}

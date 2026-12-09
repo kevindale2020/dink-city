@@ -14,7 +14,7 @@ function layout(title, body, button) {
       ${body}
       ${button ? `<p style="margin:24px 0 8px"><a href="${esc(button.url)}" style="background:${button.danger ? '#fff' : YELLOW};color:${NAVY};text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:12px;display:inline-block;${button.danger ? 'border:1px solid #ccc;' : ''}">${esc(button.text)}</a></p>` : ''}
     </div>
-    <div style="padding:14px 24px;font-size:12px;color:#4B5A66;border-top:1px solid #eee">${SITE} is a demo venue. Bookings are real only on the demo site.</div>
+    <div style="padding:14px 24px;font-size:12px;color:#4B5A66;border-top:1px solid #eee">${SITE} · Pasig City, Metro Manila · Open every day, 6 AM to 10 PM</div>
   </div></div>`;
 }
 

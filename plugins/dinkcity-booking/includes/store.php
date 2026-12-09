@@ -259,6 +259,14 @@ function dcb_list_reviews( string $status = 'approved', int $limit = 50 ): array
 	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT r.*, b.start_at, b.email, b.name AS booking_name FROM {$r} r LEFT JOIN {$b} b ON b.id = r.booking_id {$where} ORDER BY r.created_at DESC LIMIT %d", $limit ) );
 }
 
+/** How many reviews are approved, and their stars added up (for the average). */
+function dcb_review_stats(): array {
+	global $wpdb;
+	$r   = dcb_reviews_table();
+	$row = $wpdb->get_row( "SELECT COUNT(*) AS n, COALESCE(SUM(rating), 0) AS s FROM {$r} WHERE status = 'approved'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	return array( 'count' => (int) ( $row->n ?? 0 ), 'sum' => (int) ( $row->s ?? 0 ) );
+}
+
 /** An account's bookings: upcoming ones first (soonest first), then past ones (latest first). */
 function dcb_user_bookings( int $user_id, string $now, int $limit = 50 ): array {
 	global $wpdb;

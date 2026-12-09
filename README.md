@@ -5,8 +5,8 @@ emails automated in n8n.
 
 **Live demo:** https://dinkcity.warrenlegacy.app
 
-Dink City is a made-up venue, so the site says it's a demo. Everything on it works, though: you can book a court, get the
-emails, cancel, make an account and leave a review.
+Dink City is a fictional venue, made as a portfolio project. Everything on the site works: you can book a court, get
+the emails, cancel, make an account and leave a review.
 
 ## What it does
 
@@ -27,7 +27,7 @@ emails, cancel, make an account and leave a review.
   - Forgot password.
   - Bookings made earlier with the same email are linked to the account when it's confirmed.
 - **Reviews from real players only.** A review link is tied to one finished booking. The venue approves each review
-  before it shows on the homepage. Until there are real reviews, the homepage shows three samples, labelled as samples.
+  before it shows on the homepage, under the average rating. With none approved yet, the homepage says "No reviews yet".
 - **Staff screens in WordPress admin:** a day sheet of who plays where, review moderation, and settings.
 - **Contact form** with a topic picker. The other pages link straight to it with the right topic chosen.
 

@@ -2,8 +2,9 @@
 /**
  * Plugin Name:  Dink City Booking
  * Description:  Court booking for Dink City: 4 courts, 1-hour slots, peak and off-peak prices, free cancellation up to 12 hours before, a day sheet for staff, player reviews, player accounts, a contact form, and n8n hooks for emails. Shortcodes: [dinkcity_booking], [dinkcity_next_free], [dinkcity_reviews], [dinkcity_account], [dinkcity_contact].
- * Version:      1.3.1
- * Author:       Dink City (demo)
+ * Version:      1.3.2
+ * Author:       kevindale2020
+ * Plugin URI:   https://github.com/kevindale2020/dink-city
  * Requires PHP: 8.1
  * Requires at least: 6.5
  * License:      GPL-2.0-or-later
@@ -11,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const DCB_VERSION    = '1.3.1';
+const DCB_VERSION    = '1.3.2';
 const DCB_DB_VERSION = '3';
 
 require_once __DIR__ . '/includes/logic.php';

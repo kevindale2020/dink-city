@@ -261,3 +261,9 @@ function dcb_validate_contact( array $in ): array {
 	}
 	return $errors ? array( null, $errors ) : array( compact( 'name', 'email', 'phone', 'topic', 'message' ), array() );
 }
+
+/** "4.8 out of 5 · 12 reviews": the line above the reviews. */
+function dcb_rating_summary( int $count, int $sum ): string {
+	$avg = $count ? $sum / $count : 0;
+	return number_format( $avg, 1 ) . ' out of 5 · ' . $count . ( 1 === $count ? ' review' : ' reviews' );
+}
